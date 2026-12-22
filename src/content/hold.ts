@@ -15,8 +15,16 @@ export function createHold(seconds: number, onDone: () => void): { element: HTML
 
   const note = document.createElement("p");
   note.className = "note";
-  note.textContent = `Hold Shift, or press and hold the button, for ${Math.ceil(total / 1000)} seconds.`;
-  element.append(button, note);
+  note.textContent = "Hold Shift, or press and hold the button.";
+  // The bar creeps so little that it looks stuck, so it cannot be used to
+  // judge how long is left. It only fills when the hold is complete.
+  const bar = document.createElement("div");
+  bar.setAttribute("aria-hidden", "true");
+  bar.style.cssText = "width:220px;height:6px;border-radius:999px;overflow:hidden;background:rgba(128,128,128,0.35)";
+  const fill = document.createElement("div");
+  fill.style.cssText = "width:2%;height:100%;background:currentColor";
+  bar.appendChild(fill);
+  element.append(button, bar, note);
 
   // Which inputs are down right now; the clock runs while any one of them is.
   const held = new Set<string>();
@@ -27,17 +35,21 @@ export function createHold(seconds: number, onDone: () => void): { element: HTML
   const stop = () => {
     if (timer) clearInterval(timer);
     timer = null;
-    if (!done) button.textContent = "Hold to unlock";
+    if (done) return;
+    button.textContent = "Hold to unlock";
+    fill.style.width = "2%";
   };
   const tick = () => {
     const left = total - (performance.now() - started);
     if (left > 0) {
-      button.textContent = `Keep holding: ${Math.ceil(left / 1000)}`;
+      button.textContent = "Keep holding";
+      fill.style.width = `${2 + 3 * (1 - left / total)}%`;
       return;
     }
     done = true;
     stop();
     button.textContent = "Unlocked";
+    fill.style.width = "100%";
     button.disabled = true;
     onDone();
   };
