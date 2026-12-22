@@ -2,7 +2,7 @@
   "name": "curbox-extension",
   "description": "Curbox Browser, a companion for mindful browsing",
   "private": true,
-  "version": "1.3.2",
+  "version": "1.3.3",
   "type": "module",
   "scripts": {
     "dev": "wxt",
