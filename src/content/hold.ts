@@ -16,13 +16,12 @@ export function createHold(seconds: number, onDone: () => void): { element: HTML
   const note = document.createElement("p");
   note.className = "note";
   note.textContent = "Hold Shift, or press and hold the button.";
-  // The bar creeps so little that it looks stuck, so it cannot be used to
-  // judge how long is left. It only fills when the hold is complete.
+  // The bar starts quickly and slows down the closer it gets to the end.
   const bar = document.createElement("div");
   bar.setAttribute("aria-hidden", "true");
   bar.style.cssText = "width:220px;height:6px;border-radius:999px;overflow:hidden;background:rgba(128,128,128,0.35)";
   const fill = document.createElement("div");
-  fill.style.cssText = "width:2%;height:100%;background:currentColor";
+  fill.style.cssText = "width:0%;height:100%;background:currentColor";
   bar.appendChild(fill);
   element.append(button, bar, note);
 
@@ -37,13 +36,14 @@ export function createHold(seconds: number, onDone: () => void): { element: HTML
     timer = null;
     if (done) return;
     button.textContent = "Hold to unlock";
-    fill.style.width = "2%";
+    fill.style.width = "0%";
   };
   const tick = () => {
     const left = total - (performance.now() - started);
     if (left > 0) {
       button.textContent = "Keep holding";
-      fill.style.width = `${2 + 3 * (1 - left / total)}%`;
+      // Ease out: after half the time the bar is already three quarters full.
+      fill.style.width = `${100 * (1 - (left / total) ** 2)}%`;
       return;
     }
     done = true;
@@ -58,7 +58,7 @@ export function createHold(seconds: number, onDone: () => void): { element: HTML
     held.add(source);
     if (timer) return;
     started = performance.now();
-    timer = setInterval(tick, 100);
+    timer = setInterval(tick, 50);
     tick();
   };
   const release = (source: string) => {
