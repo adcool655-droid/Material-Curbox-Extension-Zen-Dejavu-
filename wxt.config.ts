@@ -45,7 +45,7 @@ export default defineConfig({
     ...(browser === "firefox" && {
       browser_specific_settings: {
         gecko: {
-          id: "curbox@curbox.app",
+          id: "material-curbox@adcool.local",
           strict_min_version: "140.0",
           data_collection_permissions: { required: ["none"] },
         },
