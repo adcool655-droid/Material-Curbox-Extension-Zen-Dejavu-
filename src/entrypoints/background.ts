@@ -25,6 +25,7 @@ import {
   liveDeltas,
   onSpan,
 } from "../core/usage";
+import { guardTab } from "../lib/addons-lock";
 import { getLanSync, isLanRequest, type LanRequest, type LanResponse } from "../lib/lan/engine";
 
 let focusedTabId: number | null = null;
@@ -430,6 +431,7 @@ export default defineBackground(() => {
     void browser.tabs
       .get(tabId)
       .then((tab) => {
+        void guardTab(tabId, tab.url).catch(() => undefined);
         void setTabAudible(tab.audible === true);
         return refreshTab(tabId, tab.url, true);
       })
@@ -443,6 +445,7 @@ export default defineBackground(() => {
     // A new document starts with no overlay and asks for its own verdict.
     if (changeInfo.status === "loading") delivered.delete(tabId);
     if (changeInfo.url) {
+      void guardTab(tabId, changeInfo.url).catch(() => undefined);
       delivered.delete(tabId);
       void refreshTab(tabId, tab.url, tabId === focusedTabId);
     }

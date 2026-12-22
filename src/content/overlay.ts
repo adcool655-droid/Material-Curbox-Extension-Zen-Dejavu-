@@ -1,6 +1,7 @@
 import type { BlockDecision, WarningScreen } from "../lib/types";
 import { AdaptiveMathChallenge } from "../core/adaptive-math";
 import { lockScroll } from "./dom";
+import { createHold } from "./hold";
 import { countdownClock } from "../lib/time";
 
 const SIP_STRETCH_TIPS = [
@@ -141,6 +142,7 @@ export function createOverlay(): Overlay {
   // any in-progress countdown or typed input. Identical decision => leave it be.
   let shownKey: string | null = null;
   const timers = new Set<ReturnType<typeof setInterval>>();
+  let releaseHold: (() => void) | null = null;
 
   // A blocked video must not keep playing behind the pause, or start again
   // when the page autoplays the next one.
@@ -368,6 +370,15 @@ export function createOverlay(): Overlay {
       return;
     }
 
+    if (warning.challenge === "effort" && warning.effortType === "hold") {
+      // Finishing the hold is the unlock, so there is no separate Proceed.
+      button.remove();
+      const hold = createHold(warning.holdSeconds, () => proceed());
+      releaseHold = hold.destroy;
+      slot.appendChild(hold.element);
+      return;
+    }
+
     // Wait to unlock: a fixed unlock uses the preset minutes; "Ask me how much
     // time I need" lets me choose right here, and asks again next time.
     const minutes = Math.max(1, warning.unlockMinutes);
@@ -394,6 +405,8 @@ export function createOverlay(): Overlay {
   function hide() {
     for (const id of timers) clearInterval(id);
     timers.clear();
+    releaseHold?.();
+    releaseHold = null;
     if (host) {
       lockScroll(false);
       document.removeEventListener("play", stopMedia, true);

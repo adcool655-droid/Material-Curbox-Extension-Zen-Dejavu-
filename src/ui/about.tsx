@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AddonsLockCard } from "./addons-lock";
 import { btnPrimary, btnOutline } from "./components";
 
 const LINKS = {
@@ -20,6 +21,10 @@ function ArrowLink({ href, children, className }: { href: string; children: Reac
 export function AboutPanel() {
   return (
     <div className="flex flex-col gap-6">
+      <div className="card p-6">
+        <AddonsLockCard />
+      </div>
+
       <section className="card p-6">
         <p className="label mb-3">About the Developer</p>
         <p className="text-sm leading-relaxed text-ink">

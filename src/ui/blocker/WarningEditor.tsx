@@ -26,6 +26,7 @@ const EFFORT_METHODS: UnlockOption<EffortType>[] = [
   { value: "typing", title: "Unlock requires typing a sentence", description: "Precisely type a long sentence to prove focus." },
   { value: "intent", title: "Unlock requires stating an intent", description: "Briefly describe your goal before accessing." },
   { value: "math", title: "Adaptive math", description: "Solve questions with adaptive difficulty." },
+  { value: "hold", title: "Hold to unlock", description: "Hold Shift or a button without letting go." },
 ];
 
 const WAIT_METHODS: UnlockOption<WaitType>[] = [
@@ -112,6 +113,12 @@ export function WarningEditor({
       {challenge === "effort" && warning.effortType === "intent" && (
         <Section title="Intent unlock length" description="I choose how many characters someone must write before they can continue.">
           <NumberSetting label="Minimum characters" value={warning.minIntentLength} min={1} max={1000} onChange={(minIntentLength) => patch({ minIntentLength })} />
+        </Section>
+      )}
+
+      {challenge === "effort" && warning.effortType === "hold" && (
+        <Section title="Hold to unlock" description="How long I must hold Shift or the button.">
+          <NumberSetting label="Hold time" value={warning.holdSeconds} min={1} max={600} onChange={(holdSeconds) => patch({ holdSeconds })} suffix="seconds" />
         </Section>
       )}
 

@@ -52,7 +52,7 @@ export interface DaySchedule {
 // Warning Screen mirrors the Android Unlock Challenges configuration.
 export type UnlockChallenge = "never" | "effort" | "wait";
 export type WaitType = "fixed" | "dynamic";
-export type EffortType = "typing" | "intent" | "math";
+export type EffortType = "typing" | "intent" | "math" | "hold";
 
 export interface WarningScreen {
   challenge: UnlockChallenge;
@@ -61,6 +61,7 @@ export interface WarningScreen {
   minIntentLength: number;
   mathQuestionCount: number;
   mathStartingLevel: number;
+  holdSeconds: number; // effort: how long Shift or the button is held
   waitType: WaitType; // fixed: unlock duration preset here; dynamic: chosen on the warning screen
   unlockMinutes: number; // how long an unlock lasts before the warning returns
   delaySeconds: number; // brief pause before I can unlock
@@ -265,6 +266,7 @@ export function defaultWarningScreen(): WarningScreen {
     minIntentLength: 1,
     mathQuestionCount: 3,
     mathStartingLevel: 3,
+    holdSeconds: 10,
     waitType: "fixed",
     unlockMinutes: 2,
     delaySeconds: 15,
@@ -474,11 +476,12 @@ function normalizeWarning(value: Partial<WarningScreen> | undefined): WarningScr
     ...defaults,
     ...warning,
     challenge: warning.challenge === "never" || warning.challenge === "effort" ? warning.challenge : "wait",
-    effortType: warning.effortType === "intent" || warning.effortType === "math" ? warning.effortType : "typing",
+    effortType: warning.effortType === "intent" || warning.effortType === "math" || warning.effortType === "hold" ? warning.effortType : "typing",
     minIntentLength: finitePositive(warning.minIntentLength, defaults.minIntentLength),
     mathQuestionCount: clamp(finitePositive(warning.mathQuestionCount, defaults.mathQuestionCount), 1, 10),
     mathStartingLevel: clamp(finitePositive(warning.mathStartingLevel, defaults.mathStartingLevel), 1, 10),
     unlockMinutes: finitePositive(warning.unlockMinutes, defaults.unlockMinutes),
+    holdSeconds: clamp(finitePositive(warning.holdSeconds, defaults.holdSeconds), 1, 600),
     delaySeconds: finiteNonNegative(warning.delaySeconds, defaults.delaySeconds),
     proceedLimit: finiteNonNegative(warning.proceedLimit, defaults.proceedLimit),
     proceedWindowMinutes: finitePositive(warning.proceedWindowMinutes, defaults.proceedWindowMinutes),
