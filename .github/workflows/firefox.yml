@@ -1,0 +1,26 @@
+name: Build Firefox add-on
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npx -y npm@11 install
+      - run: npm test
+      - run: npm run zip:firefox
+      - name: Sign
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx web-ext sign --channel unlisted \
+            --source-dir .output/firefox-mv2 \
+            --upload-source-code .output/*-sources.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: firefox-xpi
+          path: web-ext-artifacts/*.xpi
